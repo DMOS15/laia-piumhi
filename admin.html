@@ -9,11 +9,16 @@
     <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" onerror="console.error('[LAIA] Falha ao carregar a biblioteca SheetJS.')"></script>
 </head>
 <body class="admin-page">
+    <div class="marca-bar">
+        <img class="marca-jde" src="assets/logo/jde-peets.png" alt="JDE Peet's">
+        <a class="marca-laia" href="index.html"><img src="assets/logo/laia-logo.svg" alt="" aria-hidden="true"><span>LAIA Piumhi</span></a>
+        <img class="marca-kdp" src="assets/logo/kdp-coffee.png" alt="Keurig Dr Pepper Coffee Operating Unit">
+    </div>
+
     <header class="admin-header">
         <div class="admin-header-inner">
             <a class="admin-back-link" href="index.html">Voltar ao LAIA</a>
             <div class="admin-brand">
-                <img class="laia-logo" src="assets/logo/laia-logo.svg" alt="Logo LAIA">
                 <div>
                     <span class="admin-kicker">Painel administrativo</span>
                     <h1>Atualização de dados</h1>
@@ -60,7 +65,10 @@
         </div>
     </main>
     <footer class="site-footer admin-footer">
-        <img class="logo-jde-footer" src="assets/logo/jde-logo.png" alt="JDE" onerror="this.hidden=true">
+        <div class="rodape-marcas">
+            <img class="logo-jde-footer" src="assets/logo/jde-peets.png" alt="JDE Peet's">
+            <img class="logo-kdp-footer" src="assets/logo/kdp-coffee.png" alt="Keurig Dr Pepper Coffee Operating Unit">
+        </div>
         <div class="governanca-laia" aria-label="Informações institucionais do sistema">
             <div><span>Fonte dos dados</span><strong>Planilha Oficial LAIA - Unidade Piumhi</strong></div>
             <div><span>Última atualização</span><strong data-ultima-atualizacao>Carregando...</strong></div>
@@ -82,6 +90,7 @@
     <script src="numericFormatter.js"></script>
     <script src="excelService.js"></script>
     <script src="governance.js"></script>
+    <script src="ui.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="qrCode.js"></script>
     <script type="module" src="admin.js"></script>

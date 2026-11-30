@@ -11,15 +11,22 @@
 </head>
 
 <body class="pagina-area">
+    <div class="marca-bar">
+        <img class="marca-jde" src="assets/logo/jde-peets.png" alt="JDE Peet's">
+        <a class="marca-laia" href="index.html"><img src="assets/logo/laia-logo.svg" alt="" aria-hidden="true"><span>LAIA Piumhi</span></a>
+        <img class="marca-kdp" src="assets/logo/kdp-coffee.png" alt="Keurig Dr Pepper Coffee Operating Unit">
+    </div>
+
     <header class="area-header">
+        <div class="hero-inner">
         <a class="botao-voltar" href="index.html">&larr; Voltar para Áreas</a>
         <div class="cabecalho-titulo">
-            <img class="laia-logo" src="assets/logo/laia-logo.svg" alt="Logo LAIA">
             <div>
                 <p class="eyebrow">Levantamento de Aspectos e Impactos Ambientais</p>
                 <h1 id="nome-area">Carregando área...</h1>
             </div>
         </div>
+            </div>
     </header>
 
     <main class="area-main">
@@ -48,7 +55,10 @@
     </main>
 
     <footer class="site-footer">
-        <img class="logo-jde-footer" src="assets/logo/jde-logo.png" alt="JDE" onerror="this.hidden=true">
+        <div class="rodape-marcas">
+            <img class="logo-jde-footer" src="assets/logo/jde-peets.png" alt="JDE Peet's">
+            <img class="logo-kdp-footer" src="assets/logo/kdp-coffee.png" alt="Keurig Dr Pepper Coffee Operating Unit">
+        </div>
         <div class="governanca-laia" aria-label="Informações institucionais do sistema">
             <div><span>Fonte dos dados</span><strong>Planilha Oficial LAIA - Unidade Piumhi</strong></div>
             <div><span>Última atualização</span><strong data-ultima-atualizacao>Carregando...</strong></div>
@@ -64,6 +74,7 @@
         </div>
     </footer>
 
+    <script src="ui.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="numericFormatter.js"></script>
     <script src="rankingUtils.js"></script>
