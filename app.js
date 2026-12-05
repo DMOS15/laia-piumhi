@@ -46,7 +46,7 @@ function texto(valor) {
 
 function categoriaRisco(significancia) {
 	const valor = texto(significancia).toLocaleLowerCase('pt-BR');
-	if (valor.includes('muito alto')) return 'muito-alto';
+	if (valor.includes('muito alto') || valor.includes('insustent') || valor.includes('extremo')) return 'muito-alto';
 	if (valor.includes('alto risco') || valor.includes('significativo')) return 'significativo';
 	return 'insignificante';
 }
