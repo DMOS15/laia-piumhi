@@ -191,6 +191,156 @@ function criarGrupo(titulo, campos, registro) {
     return grupo;
 }
 
+
+const ICONES = {
+    ruido: '<path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
+    oleo: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+    agua: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><path d="M9 14a3 3 0 0 0 3 3"/>',
+    energia: '<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/>',
+    residuo: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
+    fogo: '<path d="M12 22a7 7 0 0 0 7-7c0-4-3-6-4-10-3 2-4 4-4 6-1-1-2-2-2-4-2 2-4 5-4 8a7 7 0 0 0 7 7z"/>',
+    emissao: '<path d="M4 16h11a3 3 0 1 0-3-3M4 11h8a3 3 0 1 0-3-3M4 21h14a3 3 0 1 1-3 3" transform="translate(0 -3)"/>',
+    folha: '<path d="M5 19c0-9 5-14 15-14 0 10-5 15-14 15"/><path d="M5 19 13 11"/>'
+};
+
+function escolherIcone(registro) {
+    const t = normalizarChave(textoValor(valorCampo(registro, 'aspecto')) + ' ' + textoValor(valorCampo(registro, 'impacto')));
+    if (/ruido|barulho|sonor/.test(t)) return 'ruido';
+    if (/oleo|diesel|combustivel|graxa|lubrific|derram|vazament/.test(t)) return 'oleo';
+    if (/agua|efluente|hidric|esgoto/.test(t)) return 'agua';
+    if (/energia|eletric/.test(t)) return 'energia';
+    if (/resid|lixo|descarte|aterro|sucata/.test(t)) return 'residuo';
+    if (/incendi|explos|fogo|combust/.test(t)) return 'fogo';
+    if (/emiss|fumaca|gas|particul|poeira|atmosfer|odor/.test(t)) return 'emissao';
+    return 'folha';
+}
+
+function criarIcone(caminho, tamanho = 28) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('width', tamanho);
+    svg.setAttribute('height', tamanho);
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '1.8');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.innerHTML = caminho;
+    return svg;
+}
+
+function classeRisco(significancia) {
+    const v = textoValor(significancia).toLocaleLowerCase('pt-BR');
+    if (v.includes('muito alto') || v.includes('insustent') || v.includes('extremo')) return 'vermelha';
+    if (v.includes('alto risco') || v.includes('significativo')) return 'amarela';
+    if (v.includes('insignificante')) return 'verde';
+    return 'neutra';
+}
+
+function nivelAtencao(registro) {
+    const r = classeRisco(valorCampo(registro, 'significanciaInicial'));
+    const f = classeRisco(valorCampo(registro, 'significanciaFinal'));
+    return r !== 'verde' || f !== 'verde';
+}
+
+function primeiraFrase(texto, limite = 170) {
+    const t = String(texto).replace(/\s+/g, ' ').trim();
+    if (!t || t === 'Não informado') return 'Não informado';
+    const m = t.match(/^.*?[.;](?=\s|$)/);
+    let frase = m ? m[0].replace(/[;]$/, '.') : t;
+    if (frase.length > limite) frase = frase.slice(0, limite).replace(/\s+\S*$/, '') + '…';
+    return frase;
+}
+
+function criarBlocoRisco(titulo, ranking, significancia, classe) {
+    const bloco = document.createElement('div');
+    bloco.className = 'rapido-risco rapido-' + classe;
+    const t = document.createElement('span'); t.className = 'rapido-rotulo'; t.textContent = titulo;
+    const n = document.createElement('strong'); n.className = 'rapido-numero'; n.textContent = formatarNumero(textoValor(ranking));
+    const s = document.createElement('span'); s.className = 'rapido-nivel'; s.textContent = formatarNumero(textoValor(significancia));
+    bloco.append(t, n, s);
+    return bloco;
+}
+
+function criarQuadro(titulo, texto, tipo, icone) {
+    const q = document.createElement('div');
+    q.className = 'rapido-quadro rapido-' + tipo;
+    const h = document.createElement('h3');
+    h.append(criarIcone(icone, 22), document.createTextNode(titulo));
+    const p = document.createElement('p'); p.textContent = primeiraFrase(texto);
+    q.append(h, p);
+    return q;
+}
+
+function criarConsultaRapida(registro) {
+    const rapido = document.createElement('div');
+    rapido.className = 'consulta-rapida';
+
+    const topo = document.createElement('div');
+    topo.className = 'rapido-topo';
+    const ic = document.createElement('span'); ic.className = 'rapido-icone';
+    ic.appendChild(criarIcone(ICONES[escolherIcone(registro)], 30));
+    const frase = document.createElement('p'); frase.className = 'rapido-impacto';
+    frase.textContent = formatarNumero(textoValor(valorCampo(registro, 'aspecto'))) + ' → ' + formatarNumero(textoValor(valorCampo(registro, 'impacto')));
+    topo.append(ic, frase);
+
+    const riscos = document.createElement('div');
+    riscos.className = 'rapido-riscos';
+    const seta = document.createElement('span'); seta.className = 'rapido-seta'; seta.setAttribute('aria-hidden', 'true'); seta.textContent = '→';
+    riscos.append(
+        criarBlocoRisco('Sem controles', valorCampo(registro, 'rankingInicial'), valorCampo(registro, 'significanciaInicial'), classeRisco(valorCampo(registro, 'significanciaInicial'))),
+        seta,
+        criarBlocoRisco('Com os controles', valorCampo(registro, 'rankingFinal'), valorCampo(registro, 'significanciaFinal'), classeRisco(valorCampo(registro, 'significanciaFinal')))
+    );
+
+    const quadros = document.createElement('div');
+    quadros.className = 'rapido-quadros';
+    quadros.append(
+        criarQuadro('Prevenir', valorCampo(registro, 'prevencao'), 'prevenir', '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3z"/><path d="m9 12 2 2 4-4"/>'),
+        criarQuadro('Monitorar', valorCampo(registro, 'monitoramento'), 'monitorar', '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
+        criarQuadro('Se acontecer', valorCampo(registro, 'mitigacao'), 'acontecer', '<path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17.5v.01"/>')
+    );
+
+    rapido.append(topo, riscos, quadros);
+
+    const meta = textoValor(valorCampo(registro, 'objetivosMetasProgramas'));
+    if (meta !== 'Não informado') {
+        const m = document.createElement('p');
+        m.className = 'rapido-meta';
+        const forte = document.createElement('strong'); forte.textContent = 'Meta: ';
+        m.append(forte, document.createTextNode(primeiraFrase(meta, 140)));
+        rapido.appendChild(m);
+    }
+    return rapido;
+}
+
+function atualizarResumo(atencao, controle) {
+    const el = document.querySelector('#resumo-rapido');
+    if (!el) return;
+    el.replaceChildren();
+    const a = document.createElement('span'); a.className = 'resumo-chip resumo-atencao';
+    const sa = document.createElement('strong'); sa.textContent = atencao; a.append(sa, document.createTextNode(' exigem atenção'));
+    const c = document.createElement('span'); c.className = 'resumo-chip resumo-controle';
+    const sc = document.createElement('strong'); sc.textContent = controle; c.append(sc, document.createTextNode(' sob controle'));
+    el.append(a, c);
+}
+
+function aplicarModo() {
+    const detalhado = document.body.classList.contains('modo-detalhado');
+    document.querySelectorAll('.atividade-card .detalhes-completos').forEach(d => { d.open = detalhado; });
+    document.querySelectorAll('[data-modo]').forEach(b => {
+        b.setAttribute('aria-pressed', String((b.dataset.modo === 'detalhado') === detalhado));
+    });
+}
+
+function definirModo(modo) {
+    document.body.classList.toggle('modo-detalhado', modo === 'detalhado');
+    try { localStorage.setItem('laiaModo', modo); } catch (e) {}
+    aplicarModo();
+}
+
 function criarCard(registro) {
     const card = document.createElement('article');
     card.className = 'atividade-card';
@@ -206,7 +356,18 @@ function criarCard(registro) {
     badge.textContent = `Inicial: ${formatarNumero(textoValor(valorCampo(registro, 'significanciaInicial')))}`;
     card.appendChild(badge);
 
-    card.appendChild(criarGrupo('Identificação', [
+    card.appendChild(criarConsultaRapida(registro));
+    const detalhes = document.createElement('details');
+    detalhes.className = 'detalhes-completos';
+    const resumo = document.createElement('summary');
+    resumo.textContent = 'Ver detalhes completos';
+    detalhes.appendChild(resumo);
+    const corpo = document.createElement('div');
+    corpo.className = 'detalhes-corpo';
+    detalhes.appendChild(corpo);
+    card.appendChild(detalhes);
+
+    corpo.appendChild(criarGrupo('Identificação', [
         ['Perspectiva de Ciclo de Vida', 'perspectivaCicloVida'],
         ['Área', 'area'],
         ['Unidade Fabril', 'unidadeFabril'],
@@ -214,14 +375,14 @@ function criarCard(registro) {
         ['Aspecto', 'aspecto'],
         ['Impacto', 'impacto']
     ], registro));
-    card.appendChild(criarGrupo('Risco Inicial', [
+    corpo.appendChild(criarGrupo('Risco Inicial', [
         ['Frequência', 'frequencia'],
         ['Severidade', 'severidade'],
         ['Probabilidade', 'probabilidade'],
         ['Ranking Inicial', 'rankingInicial', 'ranking-destaque'],
         ['Significância Inicial', 'significanciaInicial']
     ], registro));
-    card.appendChild(criarGrupo('Controles', [
+    corpo.appendChild(criarGrupo('Controles', [
         ['Prevenção', 'prevencao'],
         ['Monitoramento', 'monitoramento'],
         ['Mitigação', 'mitigacao']
@@ -233,8 +394,8 @@ function criarCard(registro) {
     ], registro);
     grupoResidual.querySelector('.detalhes-lista').appendChild(criarCampoRankingFinal(registro));
     grupoResidual.querySelector('.detalhes-lista').appendChild(criarCampo('Significância Final', valorCampo(registro, 'significanciaFinal')));
-    card.appendChild(grupoResidual);
-    card.appendChild(criarGrupo('Objetivos, Metas e Programas', [
+    corpo.appendChild(grupoResidual);
+    corpo.appendChild(criarGrupo('Objetivos, Metas e Programas', [
         ['Objetivos, Metas e Programas', 'objetivosMetasProgramas']
     ], registro));
 
@@ -243,17 +404,10 @@ function criarCard(registro) {
 }
 
 function aplicarCorSignificancia(card, significancia) {
-    const valor = textoValor(significancia).toLocaleLowerCase('pt-BR');
-    if (valor.includes('insignificante')) {
-        card.classList.add('significancia-verde');
-        card.querySelector('.badge-significancia').classList.add('badge-verde');
-    } else if (valor.includes('muito alto')) {
-        card.classList.add('significancia-vermelha');
-        card.querySelector('.badge-significancia').classList.add('badge-vermelha');
-    } else if (valor.includes('alto risco')) {
-        card.classList.add('significancia-amarela');
-        card.querySelector('.badge-significancia').classList.add('badge-amarela');
-    }
+    const cls = classeRisco(significancia);
+    if (cls === 'neutra') return;
+    card.classList.add('significancia-' + cls);
+    card.querySelector('.badge-significancia').classList.add('badge-' + cls);
 }
 
 function renderizarAtividades() {
@@ -283,9 +437,17 @@ function renderizarAtividades() {
         ) * direcao
     );
 
+    const apenasAtencao = document.querySelector('#so-atencao')?.checked;
+    const lista = apenasAtencao ? resultado.filter(nivelAtencao) : resultado;
+    // atividades que exigem atenção aparecem primeiro; dentro de cada grupo mantém a ordem escolhida
+    const ordenada = [...lista].sort((x, y) => Number(nivelAtencao(y)) - Number(nivelAtencao(x)));
+
     atividadesContainer.innerHTML = '';
-    resultado.forEach(registro => atividadesContainer.appendChild(criarCard(registro)));
-    statusArea.textContent = `${resultado.length} atividade(s) encontrada(s).`;
+    ordenada.forEach(registro => atividadesContainer.appendChild(criarCard(registro)));
+    const atencao = resultado.filter(nivelAtencao).length;
+    statusArea.textContent = `${ordenada.length} atividade(s) encontrada(s).`;
+    atualizarResumo(atencao, resultado.length - atencao);
+    aplicarModo();
 
     const atividadeAlvo = new URLSearchParams(window.location.search).get('atividade');
     const hash = window.location.hash;
@@ -324,4 +486,7 @@ async function carregarDetalhes() {
 
 registrosFiltrados.forEach(select => select.addEventListener('change', renderizarAtividades));
 ordenacaoAtividades.addEventListener('change', renderizarAtividades);
+document.querySelector('#so-atencao')?.addEventListener('change', renderizarAtividades);
+document.querySelectorAll('[data-modo]').forEach(b => b.addEventListener('click', () => definirModo(b.dataset.modo)));
+try { if (localStorage.getItem('laiaModo') === 'detalhado') document.body.classList.add('modo-detalhado'); } catch (e) {}
 carregarDetalhes();
